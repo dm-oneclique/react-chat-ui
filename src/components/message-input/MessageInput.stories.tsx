@@ -269,12 +269,17 @@ export const InteractiveFileUpload: Story = {
       }, 1000);
     };
 
+    const handleRemoveAttachment = (_file: AttachedFileType, removeIndex: number) => {
+      setAttachedFiles(prevFiles => prevFiles.filter((_, index) => index !== removeIndex));
+    };
+
     return (
       <MinChatUIProvider theme='#6ea9d7'>
         <MessageInput 
           {...args} 
           onAttachClick={handleAttachClick}
           attachedFiles={attachedFiles}
+          onRemoveAttachedFile={handleRemoveAttachment}
         />
       </MinChatUIProvider>
     );

@@ -16,6 +16,7 @@ export type Props = {
     disabled?: boolean
     showSendButton: boolean
     attachedFiles?: AttachedFileType[]
+    onRemoveAttachedFile?: (file: AttachedFileType, index: number) => void
 
     onKeyDown?: React.KeyboardEventHandler<HTMLInputElement> | undefined
     onKeyUp?: React.KeyboardEventHandler<HTMLInputElement> | undefined
@@ -260,6 +261,8 @@ const FilePreview = styled.div`
     border: 1px solid #e5e7eb;
     max-width: 100%;
     box-sizing: border-box;
+    position: relative;
+    padding-right: 32px;
 `
 
 const FileIcon = styled.div`
@@ -294,6 +297,39 @@ const FileSize = styled.span`
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 `
 
+const RemoveAttachmentButton = styled.button<{ disabled?: boolean }>`
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    border: none;
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: ${({ disabled }) => (disabled ? 'not-allowed' : 'pointer')};
+    color: #6b7280;
+    padding: 0;
+    transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+
+    &:hover {
+        background-color: #fee2e2;
+        color: #dc2626;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 1px;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+    }
+`
+
 const Spinner = styled.div`
     width: 20px;
     height: 20px;
@@ -317,6 +353,7 @@ export default function MessageInput({
     onKeyDown,
     onKeyUp,
     attachedFiles,
+    onRemoveAttachedFile,
     borderTopLeftRounded = true,
     borderTopRightRounded = true,
     borderBottomLeftRounded = true,
@@ -498,6 +535,29 @@ export default function MessageInput({
                                     <FileName>{file.name || 'Untitled'}</FileName>
                                     {file.size && <FileSize>{file.size}</FileSize>}
                                 </FileInfo>
+                                {onRemoveAttachedFile && (
+                                    <RemoveAttachmentButton
+                                        type="button"
+                                        aria-label={`Remove ${file.name || 'file'}`}
+                                        onClick={() => onRemoveAttachedFile(file, index)}
+                                        disabled={disabled}
+                                    >
+                                        <svg
+                                            width="10"
+                                            height="10"
+                                            viewBox="0 0 14 14"
+                                            fill="none"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                        >
+                                            <path
+                                                d="M1 1L13 13M13 1L1 13"
+                                                stroke="currentColor"
+                                                strokeWidth="2"
+                                                strokeLinecap="round"
+                                            />
+                                        </svg>
+                                    </RemoveAttachmentButton>
+                                )}
                             </FilePreview>
                         ))}
                     </FilePreviewsContainer>
